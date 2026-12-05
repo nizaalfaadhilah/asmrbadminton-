@@ -166,11 +166,11 @@ function mt(m){
 }
 function klas(){
   const s=curS(),st={};
-  P.forEach(p=>st[p.name]={n:p.name,g:0,w:0,p:0});
-  kM(s).forEach(m=>{if(m.st!=='done'||m.sa==null||m.sb==null)return;[[m.a,m.sa,m.sb,'a'],[m.b,m.sb,m.sa,'b']].forEach(([t,x,y,z])=>t.forEach(n=>{const o=st[n]||(st[n]={n,g:0,w:0,p:0});o.g++;o.p+=x;if(won(m,z,x,y))o.w++}))});
-  const rows=Object.values(st).filter(o=>(kmode==='all'&&!(s&&s.ins))||o.g>0).sort((a,b)=>b.p-a.p||b.w-a.w||b.g-a.g||a.n.localeCompare(b.n));
+  P.forEach(p=>st[p.name]={n:p.name,g:0,w:0,l:0,p:0,k:0});
+  kM(s).forEach(m=>{if(m.st!=='done'||m.sa==null||m.sb==null)return;[[m.a,m.sa,m.sb,'a'],[m.b,m.sb,m.sa,'b']].forEach(([t,x,y,z])=>t.forEach(n=>{const o=st[n]||(st[n]={n,g:0,w:0,l:0,p:0,k:0});o.g++;o.p+=x;o.k+=y;{const r=outc(m,z);if(r==='w')o.w++;else if(r==='l')o.l++}}))});
+  const rows=Object.values(st).filter(o=>(kmode==='all'&&!(s&&s.ins))||o.g>0).sort(rankSort);
   const PH=plHist(s);
-  let h=kchips(s)+kvt(s)+podium(rows)+`<div class="card"><b>Klasemen</b><div class="x"><table><tr><th>#</th><th>Nama</th><th>Main</th><th>Menang</th><th>Poin</th><th>Form</th></tr>${rows.map((o,i)=>`<tr class="${o.g&&i<3?'t'+(i+1):''}"><td>${o.g?(['🏆','🥈','🥉'][i]||i+1):i+1}</td><td class="${i===0&&o.g?'w':''}"><button class="lnk" data-fp="${esc(o.n)}">${esc(o.n)}</button> ${LV(o.n)}${i===0&&o.g?' 🔥':''}</td><td>${o.g}</td><td>${o.w}</td><td><b>${o.p}</b></td><td>${formChips(o.n,PH)}</td></tr>`).join('')||'<tr><td colspan=6 class="mu">Belum ada data.</td></tr>'}</table></div><div class="mu">Poin = total skor tim yang dicetak di semua pertandingan selesai.</div></div>`;
+  let h=kchips(s)+kvt(s)+podium(rows)+`<div class="card"><b>Klasemen</b><div class="x"><table><tr><th>#</th><th>Nama</th><th>Main</th><th>Menang</th><th>Kalah</th><th>Poin</th><th>Kemasukan</th><th>Form</th></tr>${rows.map((o,i)=>`<tr class="${o.g&&i<3?'t'+(i+1):''}"><td>${o.g?(['🏆','🥈','🥉'][i]||i+1):i+1}</td><td class="${i===0&&o.g?'w':''}"><button class="lnk" data-fp="${esc(o.n)}">${esc(o.n)}</button> ${LV(o.n)}${i===0&&o.g?' 🔥':''}</td><td>${o.g}</td><td><b>${o.w}</b></td><td>${o.l}</td><td>${o.p}</td><td>${o.k}</td><td>${formChips(o.n,PH)}</td></tr>`).join('')||'<tr><td colspan=8 class="mu">Belum ada data.</td></tr>'}</table></div><div class="mu">Urutan klasemen: ① jumlah menang terbanyak; jika sama ② kemasukan poin paling sedikit; jika masih sama ③ persentase poin tertinggi (poin ÷ (poin + kemasukan)). Poin = total skor yang dicetak, kemasukan = total skor lawan.</div></div>`;
   if(gview(s))h=kchips(s)+kvt(s)+chart();else if(fpName)h+=detail(PH);
   if(!s)return h+'<p class="mu">Belum ada jadwal.</p>';
   const ms=M.filter(m=>m.sid===s.id).sort((a,b)=>a.at-b.at),by=k=>ms.filter(m=>m.st===k).map(mt).join('');
@@ -190,8 +190,8 @@ function waText(s,k){
   const hd=['🏸 *ASMR Badminton*','📅 '+fd(s.date),'⏰ '+(s.time||'-')+' · 📍 '+(s.venue||'-')].concat(s.note?['📝 '+s.note]:[]);
   if(k==='a'){const bel=P.map(p=>p.name).filter(n=>!h.includes(n));return hd.concat(['','✅ *Hadir ('+h.length+')*'],h.length?h.map((n,i)=>(i+1)+'. '+n):['-'],bel.length?['','❔ *Belum konfirmasi ('+bel.length+')*'].concat(bel.map(n=>'- '+n)):[],['','Kabari admin kalau berhalangan hadir 🙏']).join(NL)}
   const st={};
-  M.filter(m=>m.sid===s.id&&m.st==='done'&&m.sa!=null&&m.sb!=null).forEach(m=>[[m.a,m.sa,m.sb,'a'],[m.b,m.sb,m.sa,'b']].forEach(([t,x,y,z])=>t.forEach(n=>{const o=st[n]||(st[n]={n,g:0,w:0,p:0});o.g++;o.p+=x;if(won(m,z,x,y))o.w++})));
-  const rows=Object.values(st).sort((a,b)=>b.p-a.p||b.w-a.w||a.n.localeCompare(b.n)),bl=h.filter(n=>!l.includes(n));
+  M.filter(m=>m.sid===s.id&&m.st==='done'&&m.sa!=null&&m.sb!=null).forEach(m=>[[m.a,m.sa,m.sb,'a'],[m.b,m.sb,m.sa,'b']].forEach(([t,x,y,z])=>t.forEach(n=>{const o=st[n]||(st[n]={n,g:0,w:0,l:0,p:0,k:0});o.g++;o.p+=x;o.k+=y;{const r=outc(m,z);if(r==='w')o.w++;else if(r==='l')o.l++}})));
+  const rows=Object.values(st).sort(rankSort),bl=h.filter(n=>!l.includes(n));
   return hd.concat(['','🏆 *Klasemen sesi ini*'],rows.length?rows.map((o,i)=>(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+o.n+' — '+o.g+' main, '+o.w+' menang, '+o.p+' poin'):['-'],['','💰 *Keuangan*'],ex.length?ex.map(e=>'- '+e.n+': '+rp(e.a)):['- (belum ada biaya)'],['Total: '+rp(tot),'Iuran/orang: '+(fee(s)?rp(fee(s)):'-')+' ('+h.length+' hadir)','Tambahan kas: '+rs(kasOf(s).kas),'','✅ Lunas ('+l.length+'): '+(l.join(', ')||'-'),'⏳ Belum lunas ('+bl.length+'): '+(bl.join(', ')||'-')]).join(NL);
 }
 async function copyWa(){const ta=$('#wat');if(ta)ta.select();try{await navigator.clipboard.writeText(wa.t);alert('Teks disalin. Tempel di WhatsApp.')}catch(e){let ok=false;try{ok=document.execCommand('copy')}catch(e2){}alert(ok?'Teks disalin. Tempel di WhatsApp.':'Teks sudah terpilih. Tekan lama lalu pilih Salin.')}}
@@ -310,8 +310,8 @@ function plHist(s){
 }
 const formChips=(n,PH)=>(PH[n]||[]).slice(-5).map(h=>`<span class="fm ${h.r}">${RL[h.r]}</span>`).join('')||'<span class="mu">-</span>';
 function detail(PH){
-  const n=fpName,hs=PH[n]||[],w=hs.filter(h=>h.r==='w').length,l=hs.filter(h=>h.r==='l').length;
-  return `<div class="card"><div class="row" style="border:0;padding:0"><b>Rincian ${esc(n)} ${LV(n)}</b><button class="s o" data-fp="">✕</button></div><div class="mu">${hs.length} main · ${w} menang · ${l} kalah${hs.length?' · '+Math.round(w/hs.length*100)+'% menang':''}</div><div style="margin:6px 0">${hs.map(h=>`<span class="fm ${h.r}">${RL[h.r]}</span>`).join('')}</div>${hs.slice().reverse().slice(0,20).map(h=>{const m=h.m,sd=S.find(q=>q.id===m.sid)||{};return `<div class="row"><span><span class="fm ${h.r}">${RL[h.r]}</span> ${esc(sdt(sd.date||''))}<div class="mu">bersama ${esc(h.mate||'-')} · lawan ${h.opp.map(esc).join(' &amp; ')}</div></span><b>${h.z==='a'?m.sa:m.sb} – ${h.z==='a'?m.sb:m.sa}</b></div>`}).join('')||'<div class="mu">Belum ada pertandingan selesai.</div>'}</div>`;
+  const n=fpName,hs=PH[n]||[],w=hs.filter(h=>h.r==='w').length,l=hs.filter(h=>h.r==='l').length,pf=hs.reduce((a,h)=>a+(h.z==='a'?h.m.sa:h.m.sb),0),pa=hs.reduce((a,h)=>a+(h.z==='a'?h.m.sb:h.m.sa),0);
+  return `<div class="card"><div class="row" style="border:0;padding:0"><b>Rincian ${esc(n)} ${LV(n)}</b><button class="s o" data-fp="">✕</button></div><div class="mu">${hs.length} main · ${w} menang · ${l} kalah${hs.length?' · '+Math.round(w/hs.length*100)+'% menang':''}</div><div class="mu">Poin masuk ${pf} · kemasukan ${pa}${pf+pa?' · '+Math.round(pf/(pf+pa)*100)+'% poin':''}</div><div style="margin:6px 0">${hs.map(h=>`<span class="fm ${h.r}">${RL[h.r]}</span>`).join('')}</div>${hs.slice().reverse().slice(0,20).map(h=>{const m=h.m,sd=S.find(q=>q.id===m.sid)||{};return `<div class="row"><span><span class="fm ${h.r}">${RL[h.r]}</span> ${esc(sdt(sd.date||''))}<div class="mu">bersama ${esc(h.mate||'-')} · lawan ${h.opp.map(esc).join(' &amp; ')}</div></span><b>${h.z==='a'?m.sa:m.sb} – ${h.z==='a'?m.sb:m.sa}</b></div>`}).join('')||'<div class="mu">Belum ada pertandingan selesai.</div>'}</div>`;
 }
 const gview=s=>kview==='grafik'&&kmode==='all'&&!(s&&s.ins);
 const kvt=s=>kmode==='all'&&!(s&&s.ins)?`<div class="tb" style="margin:0 0 8px">${[['tabel','📋 Tabel'],['grafik','📈 Grafik']].map(k=>`<button class="s ${kview===k[0]?'':'o'}" data-kv="${k[0]}">${k[1]}</button>`).join('')}</div>`:'';
@@ -320,8 +320,8 @@ function chart(){
   if(H.length<2)return '<div class="card"><b>📈 Grafik performa</b><div class="mu">Grafik muncul setelah minimal 2 minggu punya hasil pertandingan.</div></div>';
   const ser={},cum={};
   H.forEach((h,i)=>{
-    h.rows.forEach(r=>{const c=cum[r.n]||(cum[r.n]={n:r.n,p:0,w:0,g:0});c.p+=r.p;c.w+=r.w;c.g+=r.g});
-    if(gmet==='rank')Object.values(cum).sort((a,b)=>b.p-a.p||b.w-a.w||b.g-a.g||a.n.localeCompare(b.n)).forEach((c,j)=>{(ser[c.n]=ser[c.n]||{})[i]=j+1});
+    h.rows.forEach(r=>{const c=cum[r.n]||(cum[r.n]={n:r.n,p:0,w:0,g:0,k:0});c.p+=r.p;c.w+=r.w;c.g+=r.g;c.k+=r.k});
+    if(gmet==='rank')Object.values(cum).sort(rankSort).forEach((c,j)=>{(ser[c.n]=ser[c.n]||{})[i]=j+1});
     else h.rows.forEach(r=>{(ser[r.n]=ser[r.n]||{})[i]=gmet==='pts'?r.p:Math.round(r.w/r.g*100)});
   });
   const names=Object.keys(ser).sort(),n=H.length,N=Object.keys(cum).length,foc=gfocus&&ser[gfocus]?gfocus:'',show=foc?[foc]:names;
@@ -417,7 +417,7 @@ function closeLs(){
   try{if(lsWake){lsWake.release();lsWake=null}}catch(e){}
   render();
 }
-const podium=rows=>{const t=rows.filter(o=>o.g>0).slice(0,3);if(!t.length)return '';const em=['🏆','🥈','🥉'],ord=t.length>=3?[1,0,2]:t.map((_,i)=>i);return `<div class="pod">${ord.map(i=>`<div class="p${i+1}"><div class="em">${em[i]}</div><div class="nm">${esc(t[i].n)}</div><div class="pt">${t[i].p}</div><div class="mu">${t[i].w}/${t[i].g} menang</div></div>`).join('')}</div>`};
+const podium=rows=>{const t=rows.filter(o=>o.g>0).slice(0,3);if(!t.length)return '';const em=['🏆','🥈','🥉'],ord=t.length>=3?[1,0,2]:t.map((_,i)=>i);return `<div class="pod">${ord.map(i=>`<div class="p${i+1}"><div class="em">${em[i]}</div><div class="nm">${esc(t[i].n)}</div><div class="pt">${t[i].w}</div><div class="mu">menang · ${t[i].g} main</div></div>`).join('')}</div>`};
 const TABS=['j','k','h','r','c','p'],RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let tabDir=1,animTab=false,animT=null;
 function movePill(){const b=document.querySelector('.tabs button.on'),p=document.querySelector('.tabpill');if(b&&p){p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}}
@@ -486,17 +486,20 @@ async function renamePlayer(p,nn){
 }
 /*PRED*/
 let kmode='all',rnId='',kview='tabel',gmet='rank',gfocus='',fpName='';
+const pctP=o=>{const t=o.p+o.k;return t?o.p/t:0};
+const cmpRank=(a,b)=>b.w-a.w||a.k-b.k||pctP(b)-pctP(a);
+const rankSort=(a,b)=>cmpRank(a,b)||b.g-a.g||a.n.localeCompare(b.n);
 const kM=s=>{const ins=id=>{const x=S.find(q=>q.id===id);return !!(x&&x.ins)};if(s&&s.ins)return M.filter(m=>m.sid===s.id);return M.filter(m=>{if(ins(m.sid))return false;if(kmode==='all'||!s)return true;const x=S.find(q=>q.id===m.sid);return !!x&&(kmode==='week'?x.id===s.id:x.date.slice(0,7)===s.date.slice(0,7))})};
 const kchips=s=>s&&s.ins?`<div class="mu" style="margin:6px 0">⭐ ${esc(s.title||'Sesi insidentil')} — klasemen terpisah dari klasemen utama. <button class="s o" data-km="all">← Klasemen utama</button></div>`:`<div class="tb" style="margin:6px 0">${[['all','Keseluruhan'],['week','Mingguan'],['month','Bulanan']].map(k=>`<button class="s ${kmode===k[0]?'':'o'}" data-km="${k[0]}">${k[1]}</button>`).join('')}</div>${kmode!=='all'&&s?`<div class="mu" style="margin-bottom:6px">${kmode==='week'?'Sesi: '+esc(fd(s.date)):'Bulan: '+esc(new Date(s.date+'T00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'}))} · ganti lewat pilihan sesi di bawah tabel</div>`:''}`;
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pc=v=>Math.round(v*100);
 function stRows(ms){
   const st={};
-  ms.forEach(m=>{if(m.st!=='done'||m.sa==null||m.sb==null)return;[[m.a,m.sa,m.sb,'a'],[m.b,m.sb,m.sa,'b']].forEach(([t,x,y,z])=>t.forEach(n=>{const o=st[n]||(st[n]={n,g:0,w:0,p:0});o.g++;o.p+=x;if(won(m,z,x,y))o.w++}))});
-  return Object.values(st).sort((a,b)=>b.p-a.p||b.w-a.w||a.n.localeCompare(b.n));
+  ms.forEach(m=>{if(m.st!=='done'||m.sa==null||m.sb==null)return;[[m.a,m.sa,m.sb,'a'],[m.b,m.sb,m.sa,'b']].forEach(([t,x,y,z])=>t.forEach(n=>{const o=st[n]||(st[n]={n,g:0,w:0,l:0,p:0,k:0});o.g++;o.p+=x;o.k+=y;{const r=outc(m,z);if(r==='w')o.w++;else if(r==='l')o.l++}}))});
+  return Object.values(st).sort(rankSort);
 }
 function hist(){
   return S.filter(s=>!s.ins).sort((a,b)=>a.date.localeCompare(b.date)).map(s=>({s,rows:stRows(M.filter(m=>m.sid===s.id))})).filter(h=>h.rows.length).map(h=>{
-    let rk=0;h.rows.forEach((r,i)=>{rk=i>0&&h.rows[i-1].p===r.p&&h.rows[i-1].w===r.w?rk:i+1;r.rk=rk});
+    let rk=0;h.rows.forEach((r,i)=>{rk=i>0&&cmpRank(h.rows[i-1],r)===0?rk:i+1;r.rk=rk});
     h.mx=Math.max(...h.rows.map(r=>r.rk));return h;
   });
 }
