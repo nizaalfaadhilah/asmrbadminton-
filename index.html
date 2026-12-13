@@ -44,6 +44,13 @@ button.s{padding:5px 11px;font-size:.85rem;border-radius:99px}
 .pod{display:flex;gap:8px;align-items:flex-end;margin:12px 0}.pod>div{flex:1;min-width:0;border-radius:16px 16px 10px 10px;padding:12px 6px;text-align:center;background:linear-gradient(180deg,#ffffff1f,#ffffff08)}
 .pod .p1{background:linear-gradient(180deg,#ffd54a,#c99700);color:#241a00;padding:20px 6px}.pod .p1 .mu{color:#241a00aa}.pod .em{font-size:1.9rem}.pod .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod .pt{font-size:1.5rem;font-weight:900}
 #ls button{box-shadow:none}#ls .lsb:disabled{opacity:.4}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pc{background:linear-gradient(160deg,var(--cd2),var(--cd));border:1px solid var(--bd);border-radius:16px;padding:10px;text-align:left;box-shadow:none;color:var(--tx);display:flex;flex-direction:column;gap:4px;position:relative;font-weight:500}
+.pcr{font-size:.95rem}.pcn{font-weight:700;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+.ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--gd) calc(var(--p)*1%),#ffffff1a 0);display:grid;place-items:center;position:absolute;right:10px;top:10px}
+.ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--cd)}.ring b{position:relative;font-size:.65rem}
+.ring.big{position:static;width:84px;height:84px;flex:none}.ring.big::before{inset:8px}.ring.big b{font-size:1rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#00000030;border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center}.tile b{font-size:1.1rem}
 .lnk{background:none;border:0;box-shadow:none;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;cursor:pointer}
 .fm{display:inline-block;width:1.35em;height:1.35em;line-height:1.35em;text-align:center;border-radius:6px;font-size:.68rem;font-weight:800;margin-right:2px;color:#fff}
 .fm.w{background:#1f9d63}.fm.l{background:#d9534f}.fm.d{background:#7d8b84}
@@ -98,7 +105,7 @@ button.s{padding:5px 11px;font-size:.85rem;border-radius:99px}
 #ls .lsw{display:flex;align-items:center;justify-content:center;opacity:.8}
 </style></head><body><main>
 <div class="hero"><div class="lg">🏸</div><div><h1>ASMR <b>Badminton</b></h1><div class="mu" id="role">Memuat…</div><div class="mu" id="clk"></div></div></div><div id="lg" style="margin:6px 0"></div>
-<div class="tabs"><i class="tabpill"></i><button data-t="j" class="on">📅<br>Jadwal</button><button data-t="k">🏆<br>Klasemen</button><button data-t="h">🏅<br>Predikat</button><button data-t="r">🎰<br>Roulette</button><button data-t="c">💰<br>Kas</button><button data-t="p">👥<br>Pemain</button></div>
+<div class="tabs"><i class="tabpill"></i><button data-t="j" class="on">📅<br>Jadwal</button><button data-t="k">🏆<br>Klasemen</button><button data-t="h">🏅<br>Predikat</button><button data-t="e">🎪<br>Event</button><button data-t="c">💰<br>Kas</button><button data-t="p">👥<br>Pemain</button></div>
 <div id="v"><p class="mu">Memuat…</p></div>
 </main><div id="ls"></div>
 <script type="module">
@@ -130,7 +137,7 @@ const I=(k,ph,t,d)=>`<input data-d="${k}" type="${t||'text'}" placeholder="${esc
 const nm=m=>m.a.concat(m.b);
 const sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function curS(){
-  const f=S.find(x=>x.id===selS);if(f)return f;
+  const f=S.find(x=>x.id===selS&&!x.ins);if(f)return f;
   const t=today(),a0=S.filter(x=>!x.ins),a=(a0.length?a0:S).slice().sort((x,y)=>y.date.localeCompare(x.date));
   return a.find(x=>x.date<=t)||a[a.length-1]||null;
 }
@@ -152,12 +159,12 @@ ${h.map(n=>`<div class="row"><span>${esc(n)}</span>${adm?`<label><input type="ch
 ${adm?`<div class="tb" style="margin-top:10px"><button class="o s" data-edit="${s.id}">Edit jadwal</button><button class="o s" data-cp="${s.id}">Salin ke minggu depan</button><button class="o s" data-wa="${s.id}" data-k="a">📋 WA absensi</button><button class="o s" data-wa="${s.id}" data-k="h">📋 WA hasil</button><button class="d s" data-del="${s.id}" style="margin-left:auto">${armed===s.id?'Yakin hapus?':'Hapus jadwal'}</button></div>`:''}</div>`;
 }
 function jadwal(){
-  const t=today(),up=S.filter(s=>s.date>=t).sort((a,b)=>a.date.localeCompare(b.date)),pa=S.filter(s=>s.date<t).sort((a,b)=>b.date.localeCompare(a.date));
+  const t=today(),up=S.filter(s=>s.date>=t).sort((a,b)=>a.date.localeCompare(b.date)),pa=S.filter(s=>s.date<t&&!s.ins).sort((a,b)=>b.date.localeCompare(a.date));
   const f=adm?(fo||editId?`<div class="card"><b>${editId?'Edit jadwal':(cp?'Jadwal baru (salinan sesi '+fd(cp.date)+')':'Jadwal baru')}</b><div class="g2"><div><label>Tanggal</label>${I('fd','','date',today())}</div><div><label>Jam</label>${I('ft','','time','19:00')}</div></div><label>Jenis jadwal</label><select data-d="fk"><option value="r" ${g('fk','r')==='r'?'selected':''}>Rutin</option><option value="i" ${g('fk','r')==='i'?'selected':''}>⭐ Insidentil (di luar jadwal rutin)</option></select><div class="mu" style="margin-bottom:6px">Insidentil: klasemen terpisah, tidak masuk klasemen utama, predikat, maupun kas utama.</div><label>Nama acara (opsional, untuk insidentil)</label>${I('ftl','mis. Sparring dengan komunitas X')}<label>Lokasi / GOR</label>${I('fv','mis. GOR Ken Arok')}<label>Catatan (opsional)</label>${I('fn')}<div class="tb"><button data-fs="1">${editId?'Simpan perubahan':'Simpan jadwal'}</button><button class="o" data-fx="1">Batal</button></div></div>`:'<div class="tb"><button data-fo="1">+ Buat jadwal mabar</button><button class="o" data-cp="last">📄 Salin sesi terakhir</button></div>'):'';
   return nextCard()+f+cal()+(up.length?'<h3>AKAN DATANG</h3>'+up.map(card).join(''):'')+(pa.length?'<h3>RIWAYAT</h3>'+pa.map(card).join(''):'')+(S.length?'':'<p class="mu">Belum ada jadwal.</p>');
 }
 function mt(m){
-  if(adm&&em===m.id)return `<div class="mt"><div class="mu">Ronde ${m.rnd||1} · ubah pasangan</div>${ed(m.id,curS())}</div>`;
+  if(adm&&em===m.id)return `<div class="mt"><div class="mu">Ronde ${m.rnd||1} · ubah pasangan</div>${ed(m.id,S.find(q=>q.id===m.sid)||curS())}</div>`;
   const k=m.id,dv=(p,v)=>g(p+k,v==null?'':v),w=m.st==='done'?(m.gw?(m.gw[0]>m.gw[1]?1:m.gw[1]>m.gw[0]?2:0):(m.sa>m.sb?1:m.sb>m.sa?2:0)):0,ed2=adm&&m.st!=='next',ed=ed2&&!m.ls;
   const sc=ed?`<input class="sc" type="number" min="0" data-d="a${k}" value="${esc(dv('a',m.sa))}">–<input class="sc" type="number" min="0" data-d="b${k}" value="${esc(dv('b',m.sb))}">`:(m.st==='done'?`<b>${m.gw?m.gw[0]+' – '+m.gw[1]+' set':m.sa+' – '+m.sb}</b>${m.gs?`<div class="mu">${m.gs.map(x=>x[0]+'-'+x[1]).join(' · ')}</div>`:''}`:(m.ls?`<b>${m.ls.over?'Hasil akhir':'Set '+(m.ls.gm.length+1)} · ${m.ls.ga} – ${m.ls.gb}</b>${m.ls.gm.length?`<div class="mu">${m.ls.gm.map(x=>x[0]+'-'+x[1]).join(' · ')}</div>`:''}`:'<span class="mu">vs</span>'));
   const ref=ed2?`<input data-d="n${k}" placeholder="Refleksi: apa yang bagus / perlu diperbaiki?" maxlength="300" value="${esc(dv('n',m.note))}">`:(m.note?`<div class="mu">💭 ${esc(m.note)}</div>`:'');
@@ -171,10 +178,10 @@ function klas(){
   const rows=Object.values(st).filter(o=>(kmode==='all'&&!(s&&s.ins))||o.g>0).sort(rankSort);
   const PH=plHist(s);
   let h=kchips(s)+kvt(s)+podium(rows)+`<div class="card"><b>Klasemen</b><div class="x"><table><tr><th>#</th><th>Nama</th><th>Main</th><th>Menang</th><th>Kalah</th><th>Poin</th><th>Kemasukan</th><th>Form</th></tr>${rows.map((o,i)=>`<tr class="${o.g&&i<3?'t'+(i+1):''}"><td>${o.g?(['🏆','🥈','🥉'][i]||i+1):i+1}</td><td class="${i===0&&o.g?'w':''}"><button class="lnk" data-fp="${esc(o.n)}">${esc(o.n)}</button> ${LV(o.n)}${i===0&&o.g?' 🔥':''}</td><td>${o.g}</td><td><b>${o.w}</b></td><td>${o.l}</td><td>${o.p}</td><td>${o.k}</td><td>${formChips(o.n,PH)}</td></tr>`).join('')||'<tr><td colspan=8 class="mu">Belum ada data.</td></tr>'}</table></div><div class="mu">Urutan klasemen: ① jumlah menang terbanyak; jika sama ② kemasukan poin paling sedikit; jika masih sama ③ persentase poin tertinggi (poin ÷ (poin + kemasukan)). Poin = total skor yang dicetak, kemasukan = total skor lawan.</div></div>`;
-  if(gview(s))h=kchips(s)+kvt(s)+chart();else if(fpName)h+=detail(PH);
+  if(gview(s))h=kchips(s)+kvt(s)+(fpName?pdetail(PH):cards(rows,PH));else if(fpName)h+=pdetail(PH);
   if(!s)return h+'<p class="mu">Belum ada jadwal.</p>';
   const ms=M.filter(m=>m.sid===s.id).sort((a,b)=>a.at-b.at),by=k=>ms.filter(m=>m.st===k).map(mt).join('');
-  h+=`<div class="card"><label>Sesi untuk pertandingan</label><select id="sel">${S.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${x.ins?'⭐ ':''}${esc(fd(x.date))}${x.venue?' · '+esc(x.venue):''}</option>`).join('')}</select>${adm?`<label>Jumlah lapangan</label>${I('ct','','number',1)}<button data-gen="${s.id}">🎲 Acak pasangan seimbang</button> <button class="o" data-em="new">➕ Pasangan request (manual)</button>`:''}</div>`;
+  h+=`<div class="card"><label>Sesi untuk pertandingan</label><select id="sel">${S.filter(x=>!x.ins).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${x.ins?'⭐ ':''}${esc(fd(x.date))}${x.venue?' · '+esc(x.venue):''}</option>`).join('')}</select>${adm?`<label>Jumlah lapangan</label>${I('ct','','number',1)}<button data-gen="${s.id}">🎲 Acak pasangan seimbang</button> <button class="o" data-em="new">➕ Pasangan request (manual)</button>`:''}</div>`;
   return h+`${em==='new'&&adm?`<div class="card"><b>Pasangan request</b>${ed('new',s)}</div>`:''}<div class="card"><b>🔴 Sedang berlangsung</b>${by('main')||'<div class="mu">Tidak ada pertandingan berlangsung.</div>'}</div><div class="card"><b>🎲 Rekomendasi pasangan berikutnya</b>${by('next')||'<div class="mu">Belum ada rekomendasi.</div>'}</div><div class="card"><b>✅ Selesai</b>${by('done')||'<div class="mu">Belum ada pertandingan selesai.</div>'}</div>`;
 }
 function players(){
@@ -183,7 +190,7 @@ function players(){
 }
 const NL=String.fromCharCode(10);
 const add7=d=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+7);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const selH=s=>`<select id="sel">${S.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${x.ins?'⭐ ':''}${esc(fd(x.date))}${x.venue?' · '+esc(x.venue):''}</option>`).join('')}</select>`;
+const selH=s=>`<select id="sel">${S.filter(x=>!x.ins).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${x.ins?'⭐ ':''}${esc(fd(x.date))}${x.venue?' · '+esc(x.venue):''}</option>`).join('')}</select>`;
 const waCard=()=>wa?`<div class="card"><b>${esc(wa.title)}</b><textarea id="wat" readonly rows="12">${esc(wa.t)}</textarea><div class="tb"><button data-cpy="1">Salin</button><button class="o" data-wx="1">Tutup</button></div></div>`:'';
 function waText(s,k){
   const h=s.hadir||[],l=s.lunas||[],ex=s.exp||[],tot=ex.reduce((a,e)=>a+(+e.a||0),0);
@@ -195,47 +202,6 @@ function waText(s,k){
   return hd.concat(['','🏆 *Klasemen sesi ini*'],rows.length?rows.map((o,i)=>(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+o.n+' — '+o.g+' main, '+o.w+' menang, '+o.p+' poin'):['-'],['','💰 *Keuangan*'],ex.length?ex.map(e=>'- '+e.n+': '+rp(e.a)):['- (belum ada biaya)'],['Total: '+rp(tot),'Iuran/orang: '+(fee(s)?rp(fee(s)):'-')+' ('+h.length+' hadir)','Tambahan kas: '+rs(kasOf(s).kas),'','✅ Lunas ('+l.length+'): '+(l.join(', ')||'-'),'⏳ Belum lunas ('+bl.length+'): '+(bl.join(', ')||'-')]).join(NL);
 }
 async function copyWa(){const ta=$('#wat');if(ta)ta.select();try{await navigator.clipboard.writeText(wa.t);alert('Teks disalin. Tempel di WhatsApp.')}catch(e){let ok=false;try{ok=document.execCommand('copy')}catch(e2){}alert(ok?'Teks disalin. Tempel di WhatsApp.':'Teks sudah terpilih. Tekan lama lalu pilih Salin.')}}
-function rctx(){
-  const s=curS();if(!s)return null;
-  const lv=L.find(x=>x.id==='roul'),same=lv&&lv.sid===s.id,mode=adm?rmode:(same?lv.mode:'main');
-  const picked=same&&lv.mode===mode?(lv.picked||[]):[],hd=s.hadir||[],cnt={},busy=new Set();
-  hd.forEach(n=>cnt[n]=0);
-  M.filter(m=>m.sid===s.id&&m.st!=='next').forEach(m=>nm(m).forEach(n=>{if(n in cnt)cnt[n]++;if(m.st==='main')busy.add(n)}));
-  let pool;
-  if(mode==='main'){const c=picked.length>=4?[]:hd.filter(n=>!busy.has(n)&&!picked.includes(n)),mn=Math.min(...c.map(n=>cnt[n]));pool=c.filter(n=>cnt[n]===mn)}
-  else pool=hd.filter(n=>!picked.includes(n));
-  return {s,mode,picked,pool,fresh:pool.length>0&&pool.every(n=>cnt[n]===0)};
-}
-function wheel(pool){
-  const n=pool.length,th=360/n,pt=(a,r)=>[(100+r*Math.sin(a*Math.PI/180)).toFixed(1),(100-r*Math.cos(a*Math.PI/180)).toFixed(1)],fs=n>16?6:n>10?8:10;
-  let s='';
-  if(n===1)s=`<circle cx="100" cy="100" r="95" fill="hsl(150 55% 40%)"/><text x="100" y="104" text-anchor="middle" fill="#fff" font-size="12">${esc(pool[0])}</text>`;
-  else pool.forEach((p,i)=>{const a=pt(i*th,95),b=pt((i+1)*th,95),m=(i+.5)*th;s+=`<path d="M100 100L${a[0]} ${a[1]}A95 95 0 ${th>180?1:0} 1 ${b[0]} ${b[1]}Z" fill="hsl(${Math.round(i*360/n)} 55% 40%)" stroke="#fff" stroke-width="1"/><text x="122" y="${100+fs/3}" transform="rotate(${m-90} 100 100)" fill="#fff" font-size="${fs}">${esc(p.slice(0,9))}</text>`});
-  return `<div style="position:relative;max-width:300px;margin:8px auto;padding-top:16px"><div style="position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:22px;z-index:1;line-height:1">▼</div><svg id="wh" viewBox="0 0 200 200" style="width:100%;transform:rotate(${rot}deg)">${s}</svg></div>`;
-}
-function roul(){
-  const c=rctx();if(!c)return '<p class="mu">Belum ada jadwal.</p>';
-  const {s,mode,picked,pool}=c;
-  const info=mode==='main'?(picked.length>=4?'Empat pemain sudah terpilih — jadikan pertandingan.':'Peserta: pemain hadir yang '+(c.fresh?'belum main':'paling sedikit main')+' dan tidak sedang bertanding. Putar 4 kali: 2 pertama jadi Tim A, 2 berikutnya Tim B.'):'Peserta: semua yang hadir. Yang sudah keluar tidak ikut putaran berikutnya.';
-  let h=`<div class="card"><label>Sesi</label>${selH(s)}${adm?`<div class="tb" style="margin:6px 0"><button class="s ${mode==='main'?'':'o'}" data-rm="main">🎯 Siapa main berikutnya</button><button class="s ${mode==='undi'?'':'o'}" data-rm="undi">🎁 Undian bebas</button></div>`:`<div class="mu">${mode==='main'?'🎯 Siapa main berikutnya':'🎁 Undian bebas'}</div>`}<div class="mu">${info}</div>`;
-  if(adm){h+=pool.length?wheel(pool)+'<button data-spin="1" style="width:100%">🎰 Putar!</button>':'<div class="mu" style="margin-top:8px">Tidak ada peserta tersedia.</div>';if(lw)h+=`<div class="w" style="text-align:center;margin-top:8px;font-size:1.2rem">🎉 ${esc(lw)}</div>`}
-  h+='</div>';
-  return h+`<div class="card"><b>Hasil</b>${picked.map((n,i)=>`<div class="row"><span>${i+1}. ${esc(n)} ${LV(n)}</span><span class="mu">${mode==='main'?'Tim '+(i<2?'A':'B'):''}</span></div>`).join('')||'<div class="mu">Belum ada putaran.</div>'}${mode==='main'&&picked.length>=4?`<div class="mu" style="margin-top:6px">${bal({a:[picked[0],picked[1]],b:[picked[2],picked[3]]})}</div>`:''}${adm&&picked.length?`<div class="tb" style="margin-top:8px">${mode==='main'&&picked.length>=4?'<button class="s" data-mkm="1">Jadikan pertandingan (langsung main)</button>':''}<button class="s d o" data-rr="1">Reset</button></div>`:''}</div>`;
-}
-async function resetLive(mode){const s=curS();if(!s)return;await db.doc('live/roul').set({sid:s.id,mode:mode||rmode,picked:[],at:Date.now()})}
-async function mkm(){const c=rctx();if(!c||c.picked.length<4)return;const p=c.picked,rnd=Math.max(0,...M.filter(m=>m.sid===c.s.id).map(m=>m.rnd||0))+1;await db.collection('matches').add({sid:c.s.id,rnd,a:[p[0],p[1]],b:[p[2],p[3]],st:'main',sa:null,sb:null,note:'',rest:[],at:Date.now()});lw='';await resetLive(c.mode)}
-function spin(){
-  if(spinning)return;
-  const c=rctx();if(!c||!c.pool.length){alert('Tidak ada peserta tersedia untuk diputar.');return}
-  const pool=c.pool,n=pool.length,i=Math.floor(Math.random()*n),th=360/n,el=$('#wh');if(!el)return;
-  spinning=true;rot=360*5-(i+.5)*th+(Math.random()-.5)*th*.6;
-  el.style.transition='transform 4.5s cubic-bezier(.12,.7,.1,1)';el.style.transform='rotate('+rot+'deg)';
-  setTimeout(async()=>{
-    spinning=false;rot=0;lw=pool[i];
-    try{await db.doc('live/roul').set({sid:c.s.id,mode:c.mode,picked:c.picked.concat([pool[i]]),at:Date.now()})}catch(e){alert('Gagal menyimpan hasil putaran.')}
-    render();
-  },4700);
-}
 const LVN={1:'Pemula',2:'Menengah',3:'Mahir'},LVE={1:'🟢',2:'🟡',3:'🔴'};
 const lvOf=n=>{const p=P.find(x=>x.name===n);return p&&p.lv?p.lv:2};
 const LV=n=>LVE[lvOf(n)]||'';
@@ -300,6 +266,54 @@ async function lsEnd(){
   await db.doc('matches/'+lsId).update({sa:gm.reduce((a,x)=>a+x[0],0),sb:gm.reduce((a,x)=>a+x[1],0),gw:[wa,wb],gs:gm,st:'done'});
   closeLs();
 }
+let lsMir=(function(){try{return localStorage.getItem('asmr_lsm')}catch(e){return null}})();
+const mirOn=()=>lsMir!==null?lsMir==='1':adm;
+function goTab(t){const o=TABS.indexOf(tab),n=TABS.indexOf(t);tab=t;if(o!==n){tabDir=n>o?1:-1;animTab=true}document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));movePill();render()}
+const gp=h=>h.m.gs?Math.max(1,h.m.gs.length):1;
+const pfOf=h=>h.z==='a'?h.m.sa:h.m.sb,paOf=h=>h.z==='a'?h.m.sb:h.m.sa;
+const f1=v=>String(Math.round(v*10)/10).replace('.',',');
+function pstat(n,PH){
+  const hs=PH[n]||[],mates={};let pf=0,pa=0,ng=0;
+  hs.forEach(h=>{pf+=pfOf(h);pa+=paOf(h);ng+=gp(h);if(h.mate){const o=mates[h.mate]||(mates[h.mate]={n:h.mate,g:0,w:0,pf:0,pa:0});o.g++;if(h.r==='w')o.w++;o.pf+=pfOf(h);o.pa+=paOf(h)}});
+  return {hs,pf,pa,ng,g:hs.length,w:hs.filter(h=>h.r==='w').length,l:hs.filter(h=>h.r==='l').length,mates:Object.values(mates)};
+}
+function cards(rows,PH){
+  const em=['🏆','🥈','🥉'];
+  return `<div class="pgrid">${rows.map((o,i)=>{const wr=o.g?Math.round(o.w/o.g*100):0;return `<button class="pc" data-fp="${esc(o.n)}"><div class="pcr">${o.g?(em[i]||'#'+(i+1)):'—'} ${LV(o.n)}</div><div class="pcn">${esc(o.n)}</div><div class="ring" style="--p:${wr}"><b>${o.g?wr+'%':'-'}</b></div><div class="mu">${o.w} menang · ${o.l} kalah</div><div>${formChips(o.n,PH)}</div></button>`}).join('')||'<div class="mu">Belum ada pemain.</div>'}</div>`;
+}
+function pdetail(PH){
+  const n=fpName,st=pstat(n,PH),lg0=Object.keys(PH).reduce((a,k)=>{PH[k].forEach(h=>{a.pf+=pfOf(h);a.ng+=gp(h)});return a},{pf:0,ng:0}),lg=lg0.ng?lg0.pf/lg0.ng:0;
+  const pg=st.ng?st.pf/st.ng:0,ag=st.ng?st.pa/st.ng:0,wr=st.g?Math.round(st.w/st.g*100):0,dg=pg-ag;
+  const bar=(v,c)=>`<div class="bar"><i style="width:${Math.min(100,v/30*100).toFixed(0)}%;background:${c}"></i></div>`;
+  const tile=(a,b)=>`<div class="tile"><div class="mu">${a}</div><b>${b}</b></div>`;
+  const ms=st.mates.filter(x=>x.g>=2).map(x=>Object.assign({wr:x.w/x.g},x));
+  const best=ms.filter(x=>x.wr>=.5).sort((a,b)=>b.wr-a.wr||b.g-a.g).slice(0,3),low=ms.filter(x=>x.wr<.5).sort((a,b)=>a.wr-b.wr||b.g-a.g).slice(0,3);
+  const prow=x=>{const d=(x.pf-x.pa)/x.g;return `<div class="row"><span>${esc(x.n)} ${LV(x.n)}</span><span class="mu">${x.g} laga · <b>${Math.round(x.wr*100)}%</b> menang · ${d>=0?'+':''}${f1(d)}/laga</span></div>`};
+  const hrow=h=>`<div class="row"><span><span class="fm ${h.r}">${RL[h.r]}</span> ${esc(sdt((S.find(q=>q.id===h.m.sid)||{}).date||''))}<div class="mu">bersama ${esc(h.mate||'-')} · lawan ${h.opp.map(esc).join(' &amp; ')}</div></span><b>${pfOf(h)} – ${paOf(h)}</b></div>`;
+  return `<div class="card" id="pdet"><div class="row" style="border:0;padding:0"><b style="font-size:1.1rem">${esc(n)} ${LV(n)}</b><button class="s o" data-fp="">✕ Tutup</button></div>
+<div style="display:flex;gap:14px;align-items:center;margin:10px 0"><div class="ring big" style="--p:${wr}"><b>${st.g?wr+'%':'-'}</b></div><div class="tiles" style="flex:1">${tile('Main',st.g)}${tile('Menang',st.w)}${tile('Kalah',st.l)}</div></div>
+<div class="tiles">${tile('Poin masuk',st.pf)}${tile('Kemasukan',st.pa)}${tile('Selisih/game',(dg>=0?'+':'')+f1(dg))}</div>
+<div style="margin-top:10px"><div class="row" style="border:0;padding:0"><span>Poin per game</span><b>${f1(pg)}</b></div>${bar(pg,'#27b273')}<div class="row" style="border:0;padding:0"><span>Kemasukan per game</span><b>${f1(ag)}</b></div>${bar(ag,'#d9534f')}<div class="mu">Rata-rata komunitas: ${f1(lg)} poin per game.</div></div>
+<div style="margin-top:12px"><b>Pasangan paling cocok</b>${best.map(prow).join('')||'<div class="mu">Belum ada data (butuh minimal 2 laga bersama dengan kemenangan 50% atau lebih).</div>'}</div>
+<div style="margin-top:12px"><b>Perlu lebih sering latihan bareng</b>${low.map(prow).join('')||'<div class="mu">Belum ada data (butuh minimal 2 laga bersama).</div>'}</div>
+<div style="margin-top:12px"><b>Riwayat main</b><div style="margin:6px 0">${st.hs.map(h=>`<span class="fm ${h.r}">${RL[h.r]}</span>`).join('')||'<span class="mu">-</span>'}</div>${st.hs.slice().reverse().slice(0,10).map(hrow).join('')||'<div class="mu">Belum ada pertandingan selesai.</div>'}</div></div>`;
+}
+function eventPage(){
+  const evs=S.filter(s=>s.ins).sort((a,b)=>b.date.localeCompare(a.date)),cur=S.find(x=>x.id===evSel&&x.ins);
+  if(cur)return evDetail(cur);
+  const hof={};
+  const info=evs.map(e=>{const rows=stRows(M.filter(m=>m.sid===e.id)),ch=rows.length?rows.filter(r=>cmpRank(rows[0],r)===0).map(r=>r.n):[];ch.forEach(n=>{hof[n]=(hof[n]||0)+1});return {e,ch,n:new Set((e.hadir||[]).concat(rows.map(r=>r.n))).size,d:M.filter(m=>m.sid===e.id&&m.st==='done').length}});
+  const hf=Object.entries(hof).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3);
+  return (adm?'<button data-ne="1">+ Buat event insidentil</button>':'')
+   +(hf.length?`<div class="card"><b>🏆 Hall of Fame event</b>${hf.map((x,i)=>`<div class="row"><span>${['🥇','🥈','🥉'][i]} ${esc(x[0])}</span><b>${x[1]}× juara</b></div>`).join('')}</div>`:'')
+   +(info.map(o=>`<div class="card"><div class="row" style="border:0;padding:0"><b>${esc(o.e.title||'Event insidentil')}</b>${relD(o.e)?`<span class="pill">${relD(o.e)}</span>`:''}</div><div class="mu">${esc(fd(o.e.date))} · ${esc(o.e.venue||'Lokasi belum diisi')}</div><div style="margin:6px 0">${o.ch.length?'🏆 <span class="w">'+o.ch.map(esc).join(' &amp; ')+'</span>':'<span class="mu">Belum ada hasil</span>'}</div><div class="mu">${o.n} peserta · ${o.d} pertandingan selesai</div><button class="s" data-ev="${o.e.id}" style="margin-top:8px">Buka rincian ▸</button></div>`).join('')||'<div class="card mu">Belum ada event insidentil. Buat lewat jadwal berjenis ⭐ Insidentil.</div>');
+}
+function evDetail(s){
+  const ms=M.filter(m=>m.sid===s.id).sort((a,b)=>(a.at||0)-(b.at||0)),by=k=>ms.filter(m=>m.st===k).map(mt).join(''),rows=stRows(ms);
+  const tbl=`<div class="card"><b>Klasemen event</b><div class="x"><table><tr><th>#</th><th>Nama</th><th>Main</th><th>Menang</th><th>Kalah</th><th>Poin</th><th>Kemasukan</th></tr>${rows.map((o,i)=>`<tr class="${i<3?'t'+(i+1):''}"><td>${['🏆','🥈','🥉'][i]||i+1}</td><td>${esc(o.n)} ${LV(o.n)}</td><td>${o.g}</td><td><b>${o.w}</b></td><td>${o.l}</td><td>${o.p}</td><td>${o.k}</td></tr>`).join('')||'<tr><td colspan=7 class="mu">Belum ada pertandingan selesai.</td></tr>'}</table></div><div class="mu">Urutan sama dengan klasemen utama, tetapi khusus event ini.</div></div>`;
+  const ctl=adm?`<div class="card"><label>Jumlah lapangan</label>${I('ct','','number',1)}<button data-gen="${s.id}">🎲 Acak pasangan seimbang</button> <button class="o" data-em="new">➕ Pasangan request (manual)</button></div>`:'';
+  return `<button class="s o" data-evx="1" style="margin-bottom:8px">← Semua event</button>`+card(s)+tbl+ctl+(em==='new'&&adm?`<div class="card"><b>Pasangan request</b>${ed('new',s)}</div>`:'')+`<div class="card"><b>🔴 Sedang berlangsung</b>${by('main')||'<div class="mu">Tidak ada pertandingan berlangsung.</div>'}</div><div class="card"><b>🎲 Rekomendasi pasangan berikutnya</b>${by('next')||'<div class="mu">Belum ada rekomendasi.</div>'}</div><div class="card"><b>✅ Selesai</b>${by('done')||'<div class="mu">Belum ada pertandingan selesai.</div>'}</div>`;
+}
 let board=location.hash==='#papan';
 const outc=(m,z)=>{const x=z==='a'?m.sa:m.sb,y=z==='a'?m.sb:m.sa;return won(m,z,x,y)?'w':(won(m,z==='a'?'b':'a',y,x)?'l':'d')};
 const RL={w:'M',l:'K',d:'S'};
@@ -313,39 +327,8 @@ function detail(PH){
   const n=fpName,hs=PH[n]||[],w=hs.filter(h=>h.r==='w').length,l=hs.filter(h=>h.r==='l').length,pf=hs.reduce((a,h)=>a+(h.z==='a'?h.m.sa:h.m.sb),0),pa=hs.reduce((a,h)=>a+(h.z==='a'?h.m.sb:h.m.sa),0);
   return `<div class="card"><div class="row" style="border:0;padding:0"><b>Rincian ${esc(n)} ${LV(n)}</b><button class="s o" data-fp="">✕</button></div><div class="mu">${hs.length} main · ${w} menang · ${l} kalah${hs.length?' · '+Math.round(w/hs.length*100)+'% menang':''}</div><div class="mu">Poin masuk ${pf} · kemasukan ${pa}${pf+pa?' · '+Math.round(pf/(pf+pa)*100)+'% poin':''}</div><div style="margin:6px 0">${hs.map(h=>`<span class="fm ${h.r}">${RL[h.r]}</span>`).join('')}</div>${hs.slice().reverse().slice(0,20).map(h=>{const m=h.m,sd=S.find(q=>q.id===m.sid)||{};return `<div class="row"><span><span class="fm ${h.r}">${RL[h.r]}</span> ${esc(sdt(sd.date||''))}<div class="mu">bersama ${esc(h.mate||'-')} · lawan ${h.opp.map(esc).join(' &amp; ')}</div></span><b>${h.z==='a'?m.sa:m.sb} – ${h.z==='a'?m.sb:m.sa}</b></div>`}).join('')||'<div class="mu">Belum ada pertandingan selesai.</div>'}</div>`;
 }
-const gview=s=>kview==='grafik'&&kmode==='all'&&!(s&&s.ins);
-const kvt=s=>kmode==='all'&&!(s&&s.ins)?`<div class="tb" style="margin:0 0 8px">${[['tabel','📋 Tabel'],['grafik','📈 Grafik']].map(k=>`<button class="s ${kview===k[0]?'':'o'}" data-kv="${k[0]}">${k[1]}</button>`).join('')}</div>`:'';
-function chart(){
-  const H=hist();
-  if(H.length<2)return '<div class="card"><b>📈 Grafik performa</b><div class="mu">Grafik muncul setelah minimal 2 minggu punya hasil pertandingan.</div></div>';
-  const ser={},cum={};
-  H.forEach((h,i)=>{
-    h.rows.forEach(r=>{const c=cum[r.n]||(cum[r.n]={n:r.n,p:0,w:0,g:0,k:0});c.p+=r.p;c.w+=r.w;c.g+=r.g;c.k+=r.k});
-    if(gmet==='rank')Object.values(cum).sort(rankSort).forEach((c,j)=>{(ser[c.n]=ser[c.n]||{})[i]=j+1});
-    else h.rows.forEach(r=>{(ser[r.n]=ser[r.n]||{})[i]=gmet==='pts'?r.p:Math.round(r.w/r.g*100)});
-  });
-  const names=Object.keys(ser).sort(),n=H.length,N=Object.keys(cum).length,foc=gfocus&&ser[gfocus]?gfocus:'',show=foc?[foc]:names;
-  const W=600,HH=300,pl=40,pr=14,pt=16,pb=34,iw=W-pl-pr,ih=HH-pt-pb;
-  let lo=0,hi=100;
-  if(gmet==='rank'){lo=1;hi=Math.max(2,N)}else if(gmet==='pts')hi=Math.max(1,...show.flatMap(k=>Object.values(ser[k])));
-  const X=i=>pl+i*iw/(n-1),Y=v=>gmet==='rank'?pt+(v-lo)/(hi-lo)*ih:pt+(1-(v-lo)/(hi-lo))*ih;
-  const col=k=>'hsl('+Math.round(names.indexOf(k)*360/names.length)+' 75% 62%)',fv=v=>gmet==='rank'?'#'+v:v+(gmet==='wr'?'%':'');
-  const ticks=gmet==='rank'?Array.from({length:hi},(_,i)=>i+1).filter(v=>hi<=10||v===1||v%2===0||v===hi):[0,1,2,3,4].map(i=>Math.round(lo+(hi-lo)*i/4));
-  let g='';
-  ticks.forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#ffffff18"/><text x="${pl-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${fv(v)}</text>`});
-  H.forEach((h,i)=>{if(n<=8||i%2===0||i===n-1)g+=`<text x="${X(i).toFixed(1)}" y="${HH-12}" text-anchor="middle">${esc(sdt(h.s.date).replace(/ \d\d$/,''))}</text>`});
-  show.forEach(k=>{
-    const pts=Object.keys(ser[k]).map(Number).sort((a,b)=>a-b);let d='',pv=-2;
-    pts.forEach(i=>{d+=(i===pv+1?'L':'M')+X(i).toFixed(1)+' '+Y(ser[k][i]).toFixed(1)+' ';pv=i});
-    g+=`<path d="${d}" fill="none" stroke="${col(k)}" stroke-width="${foc?3.5:2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;
-    pts.forEach(i=>{const x=X(i).toFixed(1),y=Y(ser[k][i]).toFixed(1);g+=`<circle cx="${x}" cy="${y}" r="${foc?5:3.2}" fill="${col(k)}"><title>${esc(k)} · ${esc(sdt(H[i].s.date))}: ${fv(ser[k][i])}</title></circle>`;if(foc)g+=`<text x="${x}" y="${(y-10).toFixed(1)}" text-anchor="middle" style="fill:#fff;font-weight:700">${fv(ser[k][i])}</text>`});
-  });
-  let tr='';
-  if(foc){const ix=Object.keys(ser[foc]).map(Number).sort((a,b)=>a-b),la=ser[foc][ix[ix.length-1]],pr2=ix.length>1?ser[foc][ix[ix.length-2]]:null;
-    if(pr2!==null){const d=gmet==='rank'?pr2-la:la-pr2;tr=`<div class="${d>0?'w':'mu'}">${d>0?'▲ naik':d<0?'▼ turun':'● tetap'} ${d?Math.abs(d)+(gmet==='rank'?' peringkat':gmet==='wr'?' poin persen':' poin'):''} dibanding minggu sebelumnya (sekarang ${fv(la)})</div>`}}
-  const ds={rank:'Peringkat klasemen kumulatif setelah tiap minggu (#1 di atas).',pts:'Poin yang dicetak pemain di tiap minggu.',wr:'Persentase menang pemain di tiap minggu.'}[gmet];
-  return `<div class="card"><b>📈 Grafik performa</b><div class="tb" style="margin:8px 0">${[['rank','📊 Peringkat'],['pts','⭐ Poin mingguan'],['wr','✅ % Menang']].map(k=>`<button class="s ${gmet===k[0]?'':'o'}" data-gm="${k[0]}">${k[1]}</button>`).join('')}</div><div class="mu">${ds}</div><svg class="ct" viewBox="0 0 ${W} ${HH}" style="width:100%;height:auto;margin-top:6px">${g}</svg>${tr}<div class="mu" style="margin-top:8px">Fokus pemain:</div><div class="tb" style="margin:6px 0"><button class="s ${foc?'o':''}" data-gf="">Semua</button>${names.map(k=>`<button class="s ${foc===k?'':'o'}" data-gf="${esc(k)}" style="border-color:${col(k)}">${esc(k)}</button>`).join('')}</div></div>`;
-}
+const gview=s=>kview==='kartu'&&kmode==='all'&&!(s&&s.ins);
+const kvt=s=>kmode==='all'&&!(s&&s.ins)?`<div class="tb" style="margin:0 0 8px">${[['tabel','📋 Tabel'],['kartu','🃏 Kartu']].map(k=>`<button class="s ${kview===k[0]?'':'o'}" data-kv="${k[0]}">${k[1]}</button>`).join('')}</div>`:'';
 const waitHtml=()=>`<div class="lsg"><div class="lsbar"><span class="lsti">🏸 ASMR Badminton</span><button class="lsb" data-lz="-1">A−</button><button class="lsb" data-lz="1">A+</button><button class="lsb" data-lf="1">⛶</button></div><div class="lsw" style="flex-direction:column;gap:2vh;text-align:center"><div style="font-size:calc(var(--z,1)*9vh)">🏸</div><div style="font-size:calc(var(--z,1)*4.5vh);font-weight:800">Menunggu pertandingan</div><div class="mu" style="font-size:calc(var(--z,1)*2.6vh)">Skor tampil otomatis saat wasit memulai</div></div></div>`;
 function lsFollow(){
   if(adm)return;
@@ -361,20 +344,20 @@ function lsDone(m,s){
   const pan=t=>{const w=wt===t;return `<div class="lsp ${w?'win':wt?'lose':''}" style="--tc:${col[t]}"><div class="lst">TIM ${t.toUpperCase()}${w?' · 🏆 PEMENANG':''}</div>${(t==='a'?m.a:m.b).map(n=>`<div class="lss"><div class="lsn">${esc(n)}</div></div>`).join('')}<div class="lsc fin">${big(t)}</div>${w?`<div class="cf">${cf()}</div><div class="trophy">🏆</div>`:''}</div>`};
   const mid=`<div class="lsmid"><div class="lsset">${wt?'SELESAI':'SERI'}</div>${single?'':`<div class="lsdots"><b>${gw[0]} – ${gw[1]} set</b></div>`}${gs.length?`<div class="lshist"><small>${single?'Skor akhir':'Hasil set (A–B)'}</small>${gs.map(x=>`<div>${x[0]}–${x[1]}</div>`).join('')}</div>`:''}<div class="lswait">⏳ Menunggu pertandingan berikutnya…</div></div>`;
   const bar=`<div class="lsbar">${board&&!adm?'':'<button class="lsb" data-lc="1">✕ Tutup</button>'}<span class="lsti">Ronde ${m.rnd||1}</span><button class="lsb" data-lz="-1">A−</button><button class="lsb" data-lz="1">A+</button><button class="lsb" data-lf="1">⛶</button></div>`;
-  return `<div class="lsg">${bar}<div class="lsm">${pan(lt)}${mid}${pan(rt)}</div></div>`;
+  return `<div class="lsg">${bar}<div class="lsm">${pan(mirOn()?rt:lt)}${mid}${pan(mirOn()?lt:rt)}</div></div>`;
 }
 function lsRender(){
   const el=$('#ls'),m=M.find(x=>x.id===lsId);
   if(lsId==='_wait'){el.style.display='block';el.style.setProperty('--z',lsZ);el.innerHTML=waitHtml();return}
   if(!m){el.style.display='none';return}
   el.style.display='block';el.style.setProperty('--z',lsZ);
-  {const sg=JSON.stringify([m.ls,m.st,adm,lsZ]);if(sg===lsSig&&el.firstChild)return;lsSig=sg}
-  const s=m.ls,bar=`<div class="lsbar">${board&&!adm?'':'<button class="lsb" data-lc="1">✕ Tutup</button>'}<span class="lsti">Ronde ${m.rnd||1}${adm?'':' · 👀 Mode tonton'}</span>${adm&&s?`<button class="lsb" data-lu="1" ${(s.h||[]).length?'':'disabled'}>↶ Undo${(s.h||[]).length?' ('+s.h.length+')':''}</button><button class="lsb" data-lw="s">⇄ Sisi</button><button class="lsb" data-lw="a">⇄ Tim A</button><button class="lsb" data-lw="b">⇄ Tim B</button>${s.ga+s.gb===0?'<button class="lsb" data-lw="v">🏸 Servis awal</button>':''}${s.ga+s.gb===0&&!(s.gm||[]).length?`<button class="lsb" data-lfm="1">⚙ ${fmtL(s.fmt)}</button>`:''}<button class="lsb" data-le="1">🏁 Selesai</button>`:''}<button class="lsb" data-lz="-1">A−</button><button class="lsb" data-lz="1">A+</button><button class="lsb" data-lf="1">⛶</button><span class="lsrot">↻ Putar HP ke landscape</span></div>`;
+  {const sg=JSON.stringify([m.ls,m.st,adm,lsZ,mirOn()]);if(sg===lsSig&&el.firstChild)return;lsSig=sg}
+  const s=m.ls,bar=`<div class="lsbar">${board&&!adm?'':'<button class="lsb" data-lc="1">✕ Tutup</button>'}<span class="lsti">Ronde ${m.rnd||1}${mirOn()?' · 🪑 Tampilan wasit':' · 🏸 Tampilan pemain'}</span>${adm&&s?`<button class="lsb" data-lu="1" ${(s.h||[]).length?'':'disabled'}>↶ Undo${(s.h||[]).length?' ('+s.h.length+')':''}</button><button class="lsb" data-lw="s">⇄ Sisi</button><button class="lsb" data-lw="a">⇄ Tim A</button><button class="lsb" data-lw="b">⇄ Tim B</button>${s.ga+s.gb===0?'<button class="lsb" data-lw="v">🏸 Servis awal</button>':''}${s.ga+s.gb===0&&!(s.gm||[]).length?`<button class="lsb" data-lfm="1">⚙ ${fmtL(s.fmt)}</button>`:''}<button class="lsb" data-le="1">🏁 Selesai</button>`:''}<button class="lsb" data-lz="-1">A−</button><button class="lsb" data-lz="1">A+</button><button class="lsb" data-lm="1">🔁 Putar tampilan</button><button class="lsb" data-lf="1">⛶</button><span class="lsrot">↻ Putar HP ke landscape</span></div>`;
   if(!s){el.innerHTML=`<div class="lsg">${bar}<div class="lsw">${adm?'Memuat…':'Wasit belum memulai pertandingan ini.'}</div></div>`;return}
   if(m.st==='done'){el.innerHTML=lsDone(m,s);return}
   const ci=(s.srv==='a'?s.ga:s.gb)%2,oth=s.srv==='a'?'b':'a',pos={a:s.pa,b:s.pb},col={a:'#1f9d63',b:'#2f7de1'};
   const wins={a:s.gm.filter(x=>x[0]>x[1]).length};wins.b=s.gm.length-wins.a;
-  const lt=s.sw?'b':'a',rt=s.sw?'a':'b',bump={};
+  const mir=mirOn(),lt=s.sw?'b':'a',rt=s.sw?'a':'b',bump={};
   if(lsPrev&&lsPrev.id===m.id){if(lsPrev.ga!==s.ga)bump.a=1;if(lsPrev.gb!==s.gb)bump.b=1}
   lsPrev={id:m.id,ga:s.ga,gb:s.gb};
   const pan=(t,side)=>{
@@ -383,15 +366,16 @@ function lsRender(){
     return `<div class="lsp ${isS?'on':''}" style="--tc:${col[t]}"><div class="lst">TIM ${t.toUpperCase()}</div>${order.map(slot).join('')}<button class="lsc ${bump[t]?'bump':''}" data-lp="${t}" ${adm&&!s.over?'':'disabled'}>${t==='a'?s.ga:s.gb}</button></div>`;
   };
   const dots=t=>Array.from({length:Math.ceil((s.fmt||{sets:3}).sets/2)},(_,i)=>i).map(i=>`<i class="${i<wins[t]?'f':''}" style="--c:${col[t]}"></i>`).join('');
-  const mid=`<div class="lsmid"><div class="lsset">${s.over?'SELESAI':((s.fmt||{sets:3}).sets===1?'1 SET':'SET '+(s.gm.length+1))}</div><div class="lsdots">${dots(lt)}<b>–</b>${dots(rt)}</div>${s.gm.length?`<div class="lshist"><small>Set selesai (A–B)</small>${s.gm.map(x=>`<div>${x[0]}–${x[1]}</div>`).join('')}</div>`:''}${s.over?'':`<div class="lsinfo">🏸 <b>${esc(pos[s.srv][ci])}</b><small>servis dari ${ci?'KIRI · skor ganjil':'KANAN · skor genap'}</small>↓<div>${esc(pos[oth][ci])}</div><small>penerima</small></div>`}${adm&&(s.h||[]).length&&!s.over?'<button class="lsb" data-lu="1">↶ Undo</button>':''}</div>`;
+  const mid=`<div class="lsmid"><div class="lsset">${s.over?'SELESAI':((s.fmt||{sets:3}).sets===1?'1 SET':'SET '+(s.gm.length+1))}</div><div class="lsdots">${dots(mir?rt:lt)}<b>–</b>${dots(mir?lt:rt)}</div>${s.gm.length?`<div class="lshist"><small>Set selesai (A–B)</small>${s.gm.map(x=>`<div>${x[0]}–${x[1]}</div>`).join('')}</div>`:''}${s.over?'':`<div class="lsinfo">🏸 <b>${esc(pos[s.srv][ci])}</b><small>servis dari ${ci?'KIRI · skor ganjil':'KANAN · skor genap'}</small>↓<div>${esc(pos[oth][ci])}</div><small>penerima</small></div>`}${adm&&(s.h||[]).length&&!s.over?'<button class="lsb" data-lu="1">↶ Undo</button>':''}</div>`;
   const wt=wins.a>wins.b?'a':'b',ov=s.over?`<div class="lsov"><div class="lsbox"><div>🏆 Pemenang</div><div class="lswn" style="color:${col[wt]}">${esc(pos[wt].join(' & '))}</div><div>${wins.a} – ${wins.b} set · ${s.gm.map(x=>x[0]+'-'+x[1]).join(' · ')}</div>${adm?'<div class="tb" style="justify-content:center"><button class="lsb big" data-lsv="1">✅ Simpan hasil</button><button class="lsb" data-lu="1">↶ Undo</button></div>':'<div class="lsw">Menunggu wasit menyimpan hasil…</div>'}</div></div>`:'';
-  el.innerHTML=`<div class="lsg">${bar}<div class="lsm">${pan(lt,'L')}${mid}${pan(rt,'R')}</div>${s.msg?`<div class="lsmsg">${esc(s.msg)}</div>`:''}${ov}</div>`;
+  el.innerHTML=`<div class="lsg">${bar}<div class="lsm">${pan(mir?rt:lt,'L')}${mid}${pan(mir?lt:rt,'R')}</div>${s.msg?`<div class="lsmsg">${esc(s.msg)}</div>`:''}${ov}</div>`;
 }
 $('#ls').onclick=async e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   try{
     if(d.lc)closeLs();
     else if(d.lf){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}}
+    else if(d.lm){lsMir=mirOn()?'0':'1';try{localStorage.setItem('asmr_lsm',lsMir)}catch(x){}lsSig='';lsRender()}
     else if(d.lz){lsZ=Math.max(.7,Math.min(1.5,Math.round((lsZ+.1*+d.lz)*10)/10));try{localStorage.setItem('asmr_lsz',String(lsZ))}catch(x){}lsRender()}
     else if(!adm)return;
     else if(d.lp){try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}await lsSet(s=>lsPoint(s,d.lp))}
@@ -418,7 +402,7 @@ function closeLs(){
   render();
 }
 const podium=rows=>{const t=rows.filter(o=>o.g>0).slice(0,3);if(!t.length)return '';const em=['🏆','🥈','🥉'],ord=t.length>=3?[1,0,2]:t.map((_,i)=>i);return `<div class="pod">${ord.map(i=>`<div class="p${i+1}"><div class="em">${em[i]}</div><div class="nm">${esc(t[i].n)}</div><div class="pt">${t[i].w}</div><div class="mu">menang · ${t[i].g} main</div></div>`).join('')}</div>`};
-const TABS=['j','k','h','r','c','p'],RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const TABS=['j','k','h','e','c','p'],RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let tabDir=1,animTab=false,animT=null;
 function movePill(){const b=document.querySelector('.tabs button.on'),p=document.querySelector('.tabpill');if(b&&p){p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}}
 window.addEventListener('resize',movePill);setTimeout(movePill,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(movePill);
@@ -485,7 +469,7 @@ async function renamePlayer(p,nn){
   await db.batch(ops);
 }
 /*PRED*/
-let kmode='all',rnId='',kview='tabel',gmet='rank',gfocus='',fpName='';
+let kmode='all',rnId='',kview='kartu',gmet='rank',gfocus='',fpName='',evSel='';
 const pctP=o=>{const t=o.p+o.k;return t?o.p/t:0};
 const cmpRank=(a,b)=>b.w-a.w||a.k-b.k||pctP(b)-pctP(a);
 const rankSort=(a,b)=>cmpRank(a,b)||b.g-a.g||a.n.localeCompare(b.n);
@@ -529,14 +513,14 @@ function render(){
   if(db){
     const v=$('#v'),go=animTab&&!RM;animTab=false;
     v.classList.remove('go');
-    v.innerHTML=waCard()+({j:jadwal,k:klas,h:predikat,r:roul,c:kas,p:players})[tab]();
+    v.innerHTML=waCard()+({j:jadwal,k:klas,h:predikat,e:eventPage,c:kas,p:players})[tab]();
     if(go){[...v.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));v.style.setProperty('--dx',(tabDir>0?28:-28)+'px');void v.offsetWidth;v.classList.add('go');clearTimeout(animT);animT=setTimeout(()=>v.classList.remove('go'),1100);if(tab==='c')countUp()}
   }
 }
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)D[k]=e.target.value});
 document.addEventListener('focusout',()=>{if(pend){pend=false;setTimeout(render,350)}});
 document.addEventListener('change',e=>{if(e.target.id==='sel'){selS=e.target.value;render()}else if(adm&&e.target.dataset&&e.target.dataset.pl)db.doc('players/'+e.target.dataset.pl).update({lv:+e.target.value}).catch(()=>alert('Gagal mengubah level.'))});
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const o=TABS.indexOf(tab),n=TABS.indexOf(b.dataset.t);tab=b.dataset.t;if(o!==n){tabDir=n>o?1:-1;animTab=true}document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));movePill();render()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{em='';const o=TABS.indexOf(tab),n=TABS.indexOf(b.dataset.t);tab=b.dataset.t;if(o!==n){tabDir=n>o?1:-1;animTab=true}document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));movePill();render()});
 async function gen(sid){
   const s=S.find(x=>x.id===sid),hd=s.hadir||[],ms=M.filter(m=>m.sid===sid),busy=new Set();
   ms.filter(m=>m.st==='main').forEach(m=>nm(m).forEach(n=>busy.add(n)));
@@ -581,7 +565,7 @@ async function csv(kind){
 }
 $('#v').onclick=async e=>{
   const b=e.target.closest('button'),c=e.target.closest('input[data-lu]');
-  if(!adm&&!(b&&(b.dataset.csv||b.dataset.live||b.dataset.km||b.dataset.cmn||b.dataset.sc||b.dataset.fp!==undefined||b.dataset.kv||b.dataset.gm||b.dataset.gf!==undefined)))return;
+  if(!adm&&!(b&&(b.dataset.csv||b.dataset.live||b.dataset.km||b.dataset.cmn||b.dataset.sc||b.dataset.fp!==undefined||b.dataset.kv||b.dataset.gm||b.dataset.gf!==undefined||b.dataset.ev||b.dataset.evx)))return;
   const ds=(b||c||{}).dataset||{},sOf=id=>S.find(x=>x.id===id);
   try{
     if(c){const s=sOf(ds.lu),l=(s.lunas||[]).filter(x=>x!==ds.n);if(c.checked)l.push(ds.n);await db.doc('sessions/'+s.id).update({lunas:l})}
@@ -589,12 +573,15 @@ $('#v').onclick=async e=>{
     else if(ds.csv)csv(ds.csv);
     else if(ds.live)await openLs(ds.live);
     else if(ds.km){kmode=ds.km;if(ds.km==='all'){const c=curS();if(c&&c.ins)selS=''}render()}
-    else if(ds.fp!==undefined){fpName=ds.fp;render()}
+    else if(ds.fp!==undefined){fpName=ds.fp;render();if(ds.fp){const el=document.getElementById('pdet');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}
     else if(ds.kv){kview=ds.kv;render()}
-    else if(ds.gm){gmet=ds.gm;render()}
-    else if(ds.gf!==undefined){gfocus=ds.gf;render()}
+    
+    
+    else if(ds.ev){evSel=ds.ev;render();scrollTo({top:0})}
+    else if(ds.evx){evSel='';render()}
+    else if(ds.ne){fo=true;editId='';cp=null;D.fk='i';goTab('j');scrollTo({top:0,behavior:'smooth'})}
     else if(ds.cmn){cmM+=+ds.cmn;if(cmM<0){cmM=11;cmY--}if(cmM>11){cmM=0;cmY++}render()}
-    else if(ds.sc){const el=document.getElementById('sc-'+ds.sc);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
+    else if(ds.sc){const el=document.getElementById('sc-'+ds.sc);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}else{const x=S.find(q=>q.id===ds.sc);if(x&&x.ins){evSel=x.id;goTab('e');scrollTo({top:0})}}}
     else if(ds.rn){rnId=ds.rn;render()}
     else if(ds.rc){rnId='';render()}
     else if(ds.rs){
@@ -616,26 +603,26 @@ $('#v').onclick=async e=>{
     else if(ds.cpy)copyWa();
     else if(ds.wx){wa=null;render()}
     else if(ds.cp){const s=ds.cp==='last'?S.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]:sOf(ds.cp);if(!s){alert('Belum ada sesi untuk disalin.');return}cp=s;editId='';fo=true;D.fd=add7(s.date);D.ft=s.time||'';D.fv=s.venue||'';D.fn=s.note||'';D.fk='r';D.ftl='';render();scrollTo({top:0,behavior:'smooth'})}
-    else if(ds.rm){rmode=ds.rm;lw='';await resetLive(ds.rm)}
-    else if(ds.spin)spin();
+    
+    
     else if(ds.fee){const id=ds.fee,v=String(g('ip'+id,'')).trim(),n=v===''?0:Math.round(+v);if(!(n>=0)){alert('Nominal tidak valid.');return}await db.doc('sessions/'+id).update({iuran:n});delete D['ip'+id]}
     else if(ds.em){const k=ds.em;em=k;if(k==='new')[0,1,2,3].forEach(i=>delete D['q'+i+'new']);else{const m=M.find(x=>x.id===k);[m.a[0],m.a[1],m.b[0],m.b[1]].forEach((n,i)=>D['q'+i+k]=n)}render()}
     else if(ds.ex){em='';render()}
     else if(ds.sp){
       const k=ds.sp,v=[0,1,2,3].map(i=>String(g('q'+i+k,'')));
       if(v.some(x=>!x)||new Set(v).size<4){alert('Pilih 4 pemain berbeda.');return}
-      if(k==='new'){const s=curS(),rnd=Math.max(0,...M.filter(m=>m.sid===s.id).map(m=>m.rnd||0))+1;await db.collection('matches').add({sid:s.id,rnd,a:[v[0],v[1]],b:[v[2],v[3]],st:'next',sa:null,sb:null,note:'',rest:[],at:Date.now()})}
+      if(k==='new'){const s=(tab==='e'&&evSel?S.find(x=>x.id===evSel):null)||curS(),rnd=Math.max(0,...M.filter(m=>m.sid===s.id).map(m=>m.rnd||0))+1;await db.collection('matches').add({sid:s.id,rnd,a:[v[0],v[1]],b:[v[2],v[3]],st:'next',sa:null,sb:null,note:'',rest:[],at:Date.now()})}
       else await db.doc('matches/'+k).update({a:[v[0],v[1]],b:[v[2],v[3]]});
       [0,1,2,3].forEach(i=>delete D['q'+i+k]);em='';render();
     }
-    else if(ds.rr){lw='';await resetLive()}
-    else if(ds.mkm)await mkm();
+    
+    
     else if(ds.att){const s=sOf(ds.att),h=(s.hadir||[]).slice(),i=h.indexOf(ds.n);if(i<0)h.push(ds.n);else h.splice(i,1);await db.doc('sessions/'+s.id).update({hadir:h,lunas:(s.lunas||[]).filter(x=>h.includes(x))})}
     else if(ds.ax){const s=sOf(ds.ax),n=String(g('en'+s.id,'')).trim(),a=+g('ea'+s.id,0);if(!n||!(a>0)){alert('Isi nama biaya dan jumlah.');return}await db.doc('sessions/'+s.id).update({exp:(s.exp||[]).concat([{n,a}])});delete D['en'+s.id];delete D['ea'+s.id]}
     else if(ds.rx){const s=sOf(ds.rx);await db.doc('sessions/'+s.id).update({exp:(s.exp||[]).filter((_,i)=>i!==+ds.i)})}
     else if(ds.fo){fo=true;render()}
     else if(ds.fx){cp=null;editId='';fo=false;['fd','ft','fv','fn','fk','ftl'].forEach(k=>delete D[k]);render()}
-    else if(ds.edit){const s=sOf(ds.edit);cp=null;editId=s.id;fo=true;D.fd=s.date;D.ft=s.time||'';D.fv=s.venue||'';D.fn=s.note||'';D.fk=s.ins?'i':'r';D.ftl=s.title||'';render();scrollTo({top:0,behavior:'smooth'})}
+    else if(ds.edit){const s=sOf(ds.edit);cp=null;editId=s.id;fo=true;D.fd=s.date;D.ft=s.time||'';D.fv=s.venue||'';D.fn=s.note||'';D.fk=s.ins?'i':'r';D.ftl=s.title||'';if(tab!=='j')goTab('j');else render();scrollTo({top:0,behavior:'smooth'})}
     else if(ds.fs){
       const d=g('fd',today());if(!d){alert('Isi tanggal dulu.');return}
       const o={date:d,time:g('ft','19:00'),venue:String(g('fv','')).trim(),note:String(g('fn','')).trim(),ins:g('fk','r')==='i',title:String(g('ftl','')).trim()};
@@ -645,7 +632,7 @@ $('#v').onclick=async e=>{
     else if(ds.del){
       const id=ds.del;
       if(armed!==id){armed=id;render();setTimeout(()=>{if(armed===id){armed='';render()}},3000);return}
-      armed='';await db.doc('sessions/'+id).delete();
+      armed='';await db.doc('sessions/'+id).delete();if(evSel===id)evSel='';
       await Promise.all(M.filter(x=>x.sid===id).map(x=>db.doc('matches/'+x.id).delete()));
     }
     else if(ds.ap){
