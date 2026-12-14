@@ -48,8 +48,8 @@ button.s{padding:5px 11px;font-size:.85rem;border-radius:99px}
 .pc{background:linear-gradient(160deg,var(--cd2),var(--cd));border:1px solid var(--bd);border-radius:16px;padding:10px;text-align:left;box-shadow:none;color:var(--tx);display:flex;flex-direction:column;gap:4px;position:relative;font-weight:500}
 .pcr{font-size:.95rem}.pcn{font-weight:700;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
 .ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--gd) calc(var(--p)*1%),#ffffff1a 0);display:grid;place-items:center;position:absolute;right:10px;top:10px}
-.ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--cd)}.ring b{position:relative;font-size:.65rem}
-.ring.big{position:static;width:84px;height:84px;flex:none}.ring.big::before{inset:8px}.ring.big b{font-size:1rem}
+.ring::before{content:'';pointer-events:none;position:absolute;inset:5px;border-radius:50%;background:var(--cd)}.ring b{position:relative;font-size:.65rem}
+.ring.big{position:relative;right:auto;top:auto;width:84px;height:84px;flex:none}.ring.big::before{inset:8px}.ring.big b{font-size:1rem}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#00000030;border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center}.tile b{font-size:1.1rem}
 .lnk{background:none;border:0;box-shadow:none;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;cursor:pointer}
 .fm{display:inline-block;width:1.35em;height:1.35em;line-height:1.35em;text-align:center;border-radius:6px;font-size:.68rem;font-weight:800;margin-right:2px;color:#fff}
@@ -317,10 +317,12 @@ function evDetail(s){
 let board=location.hash==='#papan';
 const outc=(m,z)=>{const x=z==='a'?m.sa:m.sb,y=z==='a'?m.sb:m.sa;return won(m,z,x,y)?'w':(won(m,z==='a'?'b':'a',y,x)?'l':'d')};
 const RL={w:'M',l:'K',d:'S'};
+let phC=null;
 function plHist(s){
-  const out={},dt=m=>(S.find(q=>q.id===m.sid)||{}).date||'';
+  const key=kmode+'|'+(s?s.id:'');if(phC&&phC.S===S&&phC.M===M&&phC.key===key)return phC.v;
+  const out={},sd={};S.forEach(q=>{sd[q.id]=q.date||''});const dt=m=>sd[m.sid]||'';
   kM(s).filter(m=>m.st==='done'&&m.sa!=null&&m.sb!=null).slice().sort((a,b)=>dt(a).localeCompare(dt(b))||(a.at||0)-(b.at||0)).forEach(m=>[['a',m.a,m.b],['b',m.b,m.a]].forEach(x=>x[1].forEach(n=>{(out[n]=out[n]||[]).push({m,z:x[0],mate:x[1].find(q=>q!==n),opp:x[2],r:outc(m,x[0])})})));
-  return out;
+  phC={S,M,key,v:out};return out;
 }
 const formChips=(n,PH)=>(PH[n]||[]).slice(-5).map(h=>`<span class="fm ${h.r}">${RL[h.r]}</span>`).join('')||'<span class="mu">-</span>';
 function detail(PH){
